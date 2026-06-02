@@ -1,0 +1,48 @@
+Đối với hệ thống Blockchain Explorer, các yêu cầu quan trọng là:
+
+Khả năng mở rộng (Scalability) khi số lượng người dùng tăng cao.
+Hỗ trợ đăng nhập trên nhiều thiết bị (Cross-device).
+Dễ dàng tích hợp với kiến trúc Microservices.
+1. Session-based Authentication
+
+Ưu điểm:
+
+Dễ triển khai và quản lý trong các ứng dụng truyền thống.
+Có thể thu hồi phiên làm việc (logout) ngay lập tức bằng cách xóa session trên server.
+
+Nhược điểm:
+
+Server phải lưu trữ session của từng người dùng, làm tăng bộ nhớ tiêu thụ khi lượng truy cập lớn.
+Khó mở rộng trên nhiều server vì cần cơ chế chia sẻ session (Redis, Session Replication, Sticky Session...).
+Không phù hợp với kiến trúc microservices vì các service phải cùng truy cập kho session.
+2. JWT Authentication
+
+Ưu điểm:
+
+Stateless: server không cần lưu session, giúp giảm tải bộ nhớ.
+Dễ mở rộng theo chiều ngang (horizontal scaling) khi triển khai nhiều server.
+Phù hợp với microservices vì mọi service chỉ cần xác thực chữ ký của token.
+Hỗ trợ tốt cho web, mobile và nhiều thiết bị khác nhau.
+
+Nhược điểm:
+
+Khó thu hồi token ngay lập tức khi người dùng logout hoặc token bị lộ.
+Việc triển khai phức tạp hơn, cần xử lý access token, refresh token và bảo mật khóa ký.
+Token thường có kích thước lớn hơn session ID nên làm tăng kích thước request.
+Đề xuất
+
+Đối với Blockchain Explorer, JWT là lựa chọn phù hợp hơn vì hệ thống có yêu cầu mở rộng lớn và khả năng tích hợp microservices. Mặc dù việc triển khai phức tạp hơn Session-based Authentication, nhưng lợi ích về hiệu năng, tính linh hoạt và khả năng mở rộng vượt trội sẽ đáp ứng tốt nhu cầu phát triển lâu dài của hệ thống.
+
+Phần 2 - Báo cáo ngắn (300–500 từ)
+
+Blockchain Explorer là hệ thống có khả năng phục vụ số lượng lớn người dùng đồng thời, đồng thời có xu hướng phát triển theo kiến trúc microservices. Vì vậy, việc lựa chọn cơ chế xác thực phù hợp đóng vai trò rất quan trọng đối với hiệu năng và khả năng mở rộng của hệ thống.
+
+Session-based Authentication là phương pháp xác thực truyền thống, trong đó server lưu thông tin đăng nhập của người dùng trong session và client chỉ giữ session ID. Ưu điểm đầu tiên của phương pháp này là dễ triển khai và quản lý. Các framework như Spring Security hỗ trợ rất tốt cơ chế session nên việc phát triển ban đầu tương đối đơn giản. Ưu điểm thứ hai là khả năng vô hiệu hóa phiên làm việc ngay lập tức bằng cách xóa session trên server khi người dùng đăng xuất hoặc tài khoản bị khóa.
+
+Tuy nhiên, Session-based Authentication cũng tồn tại nhiều hạn chế. Thứ nhất, server phải lưu trữ session của tất cả người dùng, gây tốn tài nguyên khi số lượng truy cập tăng cao. Thứ hai, khi triển khai nhiều server để mở rộng hệ thống, cần cơ chế đồng bộ session như Redis hoặc Session Replication, làm tăng độ phức tạp trong vận hành. Ngoài ra, mô hình này không thực sự phù hợp với môi trường microservices.
+
+JWT (JSON Web Token) là giải pháp xác thực hiện đại hơn. JWT hoạt động theo cơ chế stateless, nghĩa là server không cần lưu trạng thái đăng nhập của người dùng. Ưu điểm đầu tiên là khả năng mở rộng rất tốt vì bất kỳ server nào cũng có thể xác thực token mà không cần truy cập kho session chung. Ưu điểm thứ hai là hỗ trợ hiệu quả cho kiến trúc microservices và các ứng dụng đa nền tảng như web, mobile hoặc API công khai.
+
+Mặc dù vậy, JWT cũng có những nhược điểm nhất định. Việc thu hồi token không đơn giản như xóa session vì token vẫn có hiệu lực cho đến khi hết hạn. Ngoài ra, quá trình triển khai JWT thường phức tạp hơn do cần quản lý Access Token, Refresh Token và các cơ chế bảo mật liên quan.
+
+Từ các phân tích trên, tôi đề xuất sử dụng JWT cho Blockchain Explorer. Giải pháp này đáp ứng tốt yêu cầu về scalability, hỗ trợ nhiều thiết bị và tích hợp microservices, đồng thời phù hợp với định hướng phát triển lâu dài của hệ thống. Mặc dù phức tạp hơn trong triển khai ban đầu, JWT mang lại lợi ích vượt trội về hiệu năng và khả năng mở rộng so với Session-based Authentication.
